@@ -1,0 +1,87 @@
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.ask-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+.ask-form input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.ask-form button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+}
+
+.ask-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.error {
+  color: #a32d2d;
+  font-size: 14px;
+}
+
+.answer-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #e6f1fb;
+  color: #0c447c;
+  margin-bottom: 12px;
+}
+
+.answer-text {
+  line-height: 1.6;
+}
+
+.caution {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #faeeda;
+  color: #633806;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.sources {
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+  margin-top: 12px;
+}
+
+.sources-label {
+  font-size: 12px;
+  color: #888;
+  margin: 0 0 6px;
+}
+
+.source-item {
+  font-size: 13px;
+  color: #555;
+  margin: 0;
+}
