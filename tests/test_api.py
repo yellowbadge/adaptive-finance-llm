@@ -92,6 +92,18 @@ def test_ask_without_task_type_falls_through_to_classifier():
             "risk_and_uncertainty_caveat",
         ),
         (
+            "What is Microsoft's operating margin?",
+            "ratio_calculation_and_interpretation",
+        ),
+        (
+            "What is Apple's revenue growth?",
+            "ratio_calculation_and_interpretation",
+        ),
+        (
+            "If Microsoft's operating cash flow increases, can we conclude that its overall financial health improved?",
+            "risk_and_uncertainty_caveat",
+        ),
+        (
             "What is working capital, and what does it generally indicate?",
             "finance_concept_explanation",
         ),

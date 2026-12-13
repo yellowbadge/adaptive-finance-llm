@@ -91,6 +91,20 @@ _CONCEPT_QUESTION_RE = re.compile(
     r"^\s*(?:what is|what does|what are|what'?s|how (?:can|does|do)|why (?:does|do))\b",
     re.IGNORECASE,
 )
+# Bare "What is Microsoft's operating margin?" phrasing - a real company
+# possessive paired with a financial-metric noun - asks for a specific
+# computed value just as surely as the eval set's "...calculate its
+# operating margin" phrasing does, even with no literal digits or a
+# calc verb in the question. Requires a *capitalized* possessive
+# ("Microsoft's", "Apple's") rather than a generic one ("a company's")
+# specifically so it doesn't fire on caveat questions like "If a
+# company's operating cash flow increases, can we conclude..." - those
+# use "a company's", never a named entity, in this project's eval set.
+_POSSESSIVE_ENTITY_RE = re.compile(r"\b[A-Z][\w&]*'s\b")
+_METRIC_NOUN_RE = re.compile(
+    r"\b(margin|ratio|growth|revenue|income|profit|assets|provision|expenses?|cash flow)\b",
+    re.IGNORECASE,
+)
 
 
 def classify_task_type(question: str) -> str | None:
@@ -119,6 +133,9 @@ def classify_task_type(question: str) -> str | None:
         return "answering_when_source_is_insufficient"
     if SUFFICIENCY_QUESTION_RE.search(question):
         return "risk_and_uncertainty_caveat"
+
+    if _POSSESSIVE_ENTITY_RE.search(question) and _METRIC_NOUN_RE.search(question):
+        return "ratio_calculation_and_interpretation"
 
     if not has_numbers and _CONCEPT_QUESTION_RE.search(question):
         return "finance_concept_explanation"

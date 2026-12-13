@@ -1,6 +1,30 @@
 import { useState } from 'react'
 import './App.css'
 
+// Mirrors afllm.prompting.NUMERIC_TASK_TYPES - these are the only two
+// task types that get the inline verified-calculation treatment instead
+// of the always-on caution banner (see LAUNCH.md).
+const NUMERIC_TASK_TYPES = new Set([
+  'ratio_calculation_and_interpretation',
+  'multi_step_financial_reasoning',
+])
+
+const TASK_TYPE_LABELS = {
+  ratio_calculation_and_interpretation: 'Ratio calculation',
+  multi_step_financial_reasoning: 'Multi-step calculation',
+  risk_and_uncertainty_caveat: 'Caveat / risk',
+  finance_concept_explanation: 'Concept explanation',
+  answering_when_source_is_insufficient: 'Insufficient source',
+}
+
+function taskTypeBadge(taskType) {
+  const isNumeric = NUMERIC_TASK_TYPES.has(taskType)
+  return {
+    label: TASK_TYPE_LABELS[taskType] ?? 'Unclassified',
+    className: isNumeric ? 'badge badge-numeric' : 'badge badge-qualitative',
+  }
+}
+
 function App() {
   const [question, setQuestion] = useState('')
   const [loading, setLoading] = useState(false)
@@ -52,7 +76,9 @@ function App() {
 
       {result && (
         <div className="answer-card">
-          {result.task_type && <span className="badge">{result.task_type}</span>}
+          <span className={taskTypeBadge(result.task_type).className}>
+            {taskTypeBadge(result.task_type).label}
+          </span>
           <p className="answer-text">{result.answer}</p>
 
           {result.requires_caution_banner && (

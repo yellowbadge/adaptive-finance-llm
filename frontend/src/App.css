@@ -47,9 +47,17 @@
   font-size: 12px;
   padding: 3px 10px;
   border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.badge-numeric {
   background: #e6f1fb;
   color: #0c447c;
-  margin-bottom: 12px;
+}
+
+.badge-qualitative {
+  background: #faeeda;
+  color: #633806;
 }
 
 .answer-text {
