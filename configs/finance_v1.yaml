@@ -1,0 +1,57 @@
+name: finance_v1
+
+# Model architecture and tokenizer are unchanged from configs/baseline_small.yaml.
+model:
+  vocab_size: 50257   # gpt2 tokenizer
+  dim: 256
+  n_layers: 6
+  n_heads: 8
+  n_kv_heads: 8
+  max_seq_len: 512
+  dropout: 0.0
+  rope_theta: 10000.0
+  tie_embeddings: true
+
+data:
+  # nvidia/Nemotron-SpecializedDomains-Finance-v1, CC BY 4.0.
+  # loader: finance routes afllm.data.load_corpus (used by
+  # scripts/train.py) to afllm.finance_data.load_finance_dataset
+  # (streaming) instead of afllm.data.load_wikitext2, which this
+  # dataset's schema (messages/uuid, no "text" column) is incompatible
+  # with.
+  loader: finance
+  dataset_name: nvidia/Nemotron-SpecializedDomains-Finance-v1
+  dataset_config: ""   # unused by the finance streaming adapter
+  tokenizer_name: gpt2
+  cache_dir: /content/drive/MyDrive/adaptive-finance-llm/data/finance_v1
+  seq_len: 512
+  num_workers: 2
+  # Deterministic, reproducible subset of the dataset's published train
+  # split: at most this many examples are pulled from the stream, then
+  # locally partitioned into train/validation/test (see
+  # afllm.finance_data.assign_split) - these are project-local splits,
+  # not an official split of the source dataset, which publishes only a
+  # train split.
+  max_examples: 20000
+  split_seed: 1337
+
+train:
+  batch_size: 16
+  grad_accum_steps: 2
+  max_steps: 500
+  lr: 3.0e-4
+  min_lr: 3.0e-5
+  warmup_steps: 50
+  weight_decay: 0.1
+  grad_clip: 1.0
+  eval_interval: 100
+  eval_steps: 50
+  checkpoint_interval: 100
+  checkpoint_dir: /content/drive/MyDrive/adaptive-finance-llm/checkpoints/finance_v1
+  log_dir: /content/drive/MyDrive/adaptive-finance-llm/logs/finance_v1
+  seed: 1337
+  amp: true
+  device: cuda
+  # Start the first finance experiment from scratch, never resuming from a
+  # checkpoint under a different experiment's checkpoint_dir.
+  resume: false
