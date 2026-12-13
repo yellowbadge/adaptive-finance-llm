@@ -34,6 +34,20 @@ class DataConfig:
     cache_dir: str = "/content/drive/MyDrive/adaptive-finance-llm/data"
     seq_len: int = 512
     num_workers: int = 2
+    # Used only by streaming adapters (e.g. afllm.finance_data) that build
+    # their own local train/validation/test subsets from a single published
+    # split - load_wikitext2 ignores both. max_examples caps how many
+    # examples are pulled from the stream (None = no cap); split_seed makes
+    # the local, per-example split assignment deterministic and
+    # reproducible across runs.
+    max_examples: int | None = None
+    split_seed: int = 1337
+    # Which loader afllm.data.load_corpus should use for this experiment:
+    # "wikitext2" (default - afllm.data.load_wikitext2, unchanged) or
+    # "finance" (afllm.finance_data.load_finance_dataset). Explicit rather
+    # than inferred from dataset_name, so routing is a single checked
+    # value instead of a string-matching guess.
+    loader: str = "wikitext2"
 
 
 @dataclass

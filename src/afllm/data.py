@@ -70,6 +70,41 @@ def load_wikitext2(cfg: DataConfig) -> TokenizedCorpus:
     )
 
 
+class UnknownLoaderError(ValueError):
+    pass
+
+
+def load_corpus(cfg: DataConfig) -> TokenizedCorpus:
+    """Dispatch to the dataset loader named by `cfg.loader`.
+
+    "wikitext2" (the default, used by every existing config unless it sets
+    `data.loader` explicitly) calls `load_wikitext2` - behavior is
+    completely unchanged for `configs/baseline_small.yaml` and any other
+    config that doesn't set `loader`. "finance" calls
+    `afllm.finance_data.load_finance_dataset`. `afllm.finance_data` is
+    imported lazily (only when actually selected) to avoid a module-load-
+    time circular import, since it itself imports `TokenizedCorpus` from
+    this module.
+
+    Callers (e.g. `scripts/train.py`) should call this instead of calling
+    `load_wikitext2` directly, so which loader runs is always read from
+    the experiment config rather than hardcoded at the call site - this is
+    what actually caused the finance training failure this function
+    fixes: `scripts/train.py` called `load_wikitext2` unconditionally,
+    including for `configs/finance_v1.yaml`, whose dataset has no `text`
+    column.
+    """
+    if cfg.loader == "wikitext2":
+        return load_wikitext2(cfg)
+    if cfg.loader == "finance":
+        from afllm.finance_data import load_finance_dataset
+
+        return load_finance_dataset(cfg)
+    raise UnknownLoaderError(
+        f"Unknown data.loader {cfg.loader!r}; expected 'wikitext2' or 'finance'."
+    )
+
+
 def make_loaders(corpus: TokenizedCorpus, cfg: DataConfig, batch_size: int):
     from torch.utils.data import DataLoader
 

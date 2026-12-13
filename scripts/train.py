@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from afllm.config import load_config  # noqa: E402
-from afllm.data import load_wikitext2, make_loaders  # noqa: E402
+from afllm.data import load_corpus, make_loaders  # noqa: E402
 from afllm.env_checks import verify_training_paths  # noqa: E402
 from afllm.train import train  # noqa: E402
 
@@ -28,7 +28,11 @@ def main() -> None:
     cfg = load_config(args.config)
     verify_training_paths(cfg)
 
-    corpus = load_wikitext2(cfg.data)
+    # Which loader runs is read from cfg.data.loader (see
+    # afllm.data.load_corpus) - "wikitext2" for configs/baseline_small.yaml
+    # (and any config that doesn't set loader), "finance" for
+    # configs/finance_v1.yaml. Never hardcode a specific loader here.
+    corpus = load_corpus(cfg.data)
     train_loader, val_loader = make_loaders(corpus, cfg.data, cfg.train.batch_size)
 
     def log_fn(entry: dict) -> None:
