@@ -83,7 +83,14 @@ function App() {
 
           {result.requires_caution_banner && (
             <div className="caution">
-              Lower confidence - verify independently.
+              <p className="caution-headline">Lower confidence - verify independently.</p>
+              {result.risk_flags.length > 0 && (
+                <ul className="risk-flags">
+                  {result.risk_flags.map((flag) => (
+                    <li key={flag}>{flag}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
