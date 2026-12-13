@@ -65,3 +65,11 @@ all of them bound what "trust-grade" can honestly mean for v1:
   validated against specific known cases, not demonstrated robust
   reasoning - it can plausibly fail the same way on a differently
   worded version of a question it currently passes.
+
+## Open-source scope
+
+Full repo - training recipe, eval harness, frontend, and this document -
+under the MIT `LICENSE`. The LoRA adapter artifact itself stays excluded
+per "Excluded from v1" above; publishing the recipe that produced it is
+not the same as publishing a weights file this project already decided
+not to ship.
