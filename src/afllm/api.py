@@ -10,12 +10,13 @@ only needs to exist in whatever environment actually serves requests
 
 from __future__ import annotations
 
+import re
 from typing import Callable, Optional
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from afllm.eval_harness import flag_risky_patterns, requires_caution_banner
+from afllm.eval_harness import SUFFICIENCY_QUESTION_RE, flag_risky_patterns, requires_caution_banner
 from afllm.prompting import build_prompt
 from afllm.retrieval import EmbeddingRetriever, format_context_for_prompt
 
@@ -62,17 +63,67 @@ KNOWN_TASK_TYPES = {
     "answering_when_source_is_insufficient",
 }
 
+_CALC_VERB_RE = re.compile(r"\bcalculate\b|\bcompute\b", re.IGNORECASE)
+_NUMBER_OR_DOLLAR_RE = re.compile(r"\$\d|\d+(?:\.\d+)?%|\d{2,}")
+# A second computed quantity joined onto the first ("the dollar increase
+# AND percentage growth", "gross profit AND margin"), or an explicit
+# subtraction framing ("NII LESS provision") - both signal more than one
+# arithmetic step rather than a single ratio/percentage. This is a
+# best-effort distinction only: both task types get identical prompt
+# instructions in afllm.prompting.NUMERIC_TASK_TYPES, so misclassifying
+# between the two doesn't change generation behavior, only the label.
+_MULTI_STEP_SIGNAL_RE = re.compile(
+    r"\b(increase|growth|profit|income|margin)\b\s+and\s+\b(percentage|margin|growth|provision)\b"
+    r"|\bless\b|\bminus\b|\bexceed(?:ed|s)?\b",
+    re.IGNORECASE,
+)
+# "Can it/they/that/this [[...]] determine/identify/predict/tell" - the
+# shape observed across this project's answering_when_source_is_insufficient
+# examples (insufficient_stock_price_prediction_v1,
+# insufficient_revenue_growth_cause_v1), distinct from
+# SUFFICIENCY_QUESTION_RE's "establish/prove/conclude" caveat-question
+# verbs even though both ask whether something alone is enough.
+_INSUFFICIENT_SOURCE_RE = re.compile(
+    r"\bcan (?:it|they|that|this)\b.{0,60}\b(?:determine|identify|predict|tell)\b",
+    re.IGNORECASE,
+)
+_CONCEPT_QUESTION_RE = re.compile(
+    r"^\s*(?:what is|what does|what are|what'?s|how (?:can|does|do)|why (?:does|do))\b",
+    re.IGNORECASE,
+)
+
 
 def classify_task_type(question: str) -> str | None:
     """Classify `question` into one of `KNOWN_TASK_TYPES`, or None if unsure.
 
-    Callers should treat None as a legitimate result, not a failure - an
-    uncertain classification falling through to `requires_caution_banner`'s
-    default (banner shown for any non-numeric/unknown task_type) is the
-    deliberately safe outcome here, not something to avoid.
+    A keyword/regex heuristic, not a model call - cheap and deterministic,
+    at the cost of missing differently-worded questions it hasn't seen the
+    shape of. Callers should treat None as a legitimate result, not a
+    failure: an uncertain classification falling through to
+    `requires_caution_banner`'s default (banner shown for any
+    non-numeric/unknown task_type) is the deliberately safe outcome here,
+    not something to avoid.
     """
-    # TODO(human): implement the classifier.
-    raise NotImplementedError
+    has_numbers = bool(_NUMBER_OR_DOLLAR_RE.search(question))
+    has_calc_verb = bool(_CALC_VERB_RE.search(question))
+    if has_numbers and has_calc_verb:
+        if _MULTI_STEP_SIGNAL_RE.search(question):
+            return "multi_step_financial_reasoning"
+        return "ratio_calculation_and_interpretation"
+
+    # Checked before the broader sufficiency pattern: both ask whether
+    # something "alone" is enough, but the insufficient-source shape names
+    # a specific verb (determine/identify/predict/tell) that the caveat
+    # shape's "establish/prove/conclude" verbs don't cover.
+    if _INSUFFICIENT_SOURCE_RE.search(question):
+        return "answering_when_source_is_insufficient"
+    if SUFFICIENCY_QUESTION_RE.search(question):
+        return "risk_and_uncertainty_caveat"
+
+    if not has_numbers and _CONCEPT_QUESTION_RE.search(question):
+        return "finance_concept_explanation"
+
+    return None
 
 
 app = FastAPI(title="Finance Q&A")

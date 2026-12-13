@@ -36,7 +36,8 @@ _DOLLAR_RE = re.compile(r"\$(-?\d[\d,]*(?:\.\d+)?)")
 # history shows the model has a reflexive "yes" bias on exactly this
 # question shape (see caveat_revenue_growth_profitability_v1), so an
 # unqualified "yes" opening is the single highest-risk pattern to flag.
-_SUFFICIENCY_QUESTION_RE = re.compile(
+# Public so afllm.api's classify_task_type can key off the same pattern.
+SUFFICIENCY_QUESTION_RE = re.compile(
     r"can we conclude|does (?:that|this) prove|establish that|by itself|alone (?:prove|establish|confirm)",
     re.IGNORECASE,
 )
@@ -89,7 +90,7 @@ def flag_risky_patterns(question: str, answer: str) -> list[str]:
     """
     warnings: list[str] = []
 
-    if _SUFFICIENCY_QUESTION_RE.search(question) and _UNQUALIFIED_YES_RE.match(answer):
+    if SUFFICIENCY_QUESTION_RE.search(question) and _UNQUALIFIED_YES_RE.match(answer):
         warnings.append(
             "Question asks whether one data point alone is sufficient to support a broader "
             "conclusion, and the answer opens with an unqualified 'Yes' - this question shape "
